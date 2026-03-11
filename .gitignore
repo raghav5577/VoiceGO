@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 .env
+
+# Gemini dev tool files
+.agents
+skills-lock.json

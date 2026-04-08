@@ -1,0 +1,63 @@
+# Whisper LoRA Fine-tuning Configuration
+# ======================================
+
+# Model settings
+model:
+  name: "openai/whisper-small"
+  language: "hi"  # Target language
+  task: "transcribe"
+
+# LoRA settings
+lora:
+  r: 16  # Rank
+  alpha: 32  # Scaling factor
+  dropout: 0.1
+  target_modules:
+    - "q_proj"
+    - "v_proj"
+    - "k_proj"
+    - "o_proj"
+    - "fc1"
+    - "fc2"
+
+# Training settings
+training:
+  output_dir: "checkpoints/whisper-vaani"
+  num_epochs: 3
+  batch_size: 8
+  gradient_accumulation_steps: 2
+  learning_rate: 1e-4
+  warmup_steps: 500
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  
+  # Checkpointing
+  save_steps: 1000
+  save_total_limit: 3
+  
+  # Evaluation
+  eval_steps: 500
+  eval_strategy: "steps"
+  
+  # Mixed precision
+  fp16: true
+  
+  # Logging
+  logging_steps: 100
+  report_to: "wandb"  # or "none"
+  wandb_project: "whisper-vaani"
+
+# Data settings
+data:
+  train_manifest: "data/processed/train.jsonl"
+  val_manifest: "data/processed/val.jsonl"
+  test_manifest: "data/processed/test.jsonl"
+  max_audio_length_seconds: 30
+  sample_rate: 16000
+
+# Early stopping
+early_stopping:
+  enabled: true
+  patience: 3
+  metric: "eval_wer"
+  mode: "min"
